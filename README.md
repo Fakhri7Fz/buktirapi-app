@@ -87,6 +87,8 @@ Alur kode berjalan dari halaman React ke layanan API, route Express, controller,
    ```
 
    Isi `JWT_SECRET` dengan rahasia baru minimal 32 byte di Railway. Jangan salin kredensial lokal atau menetapkan `PORT` lokal; aplikasi menggunakan port dari Railway.
+
+   Di **Console layanan MySQL**, jalankan `cat /var/lib/mysql/ca.pem`. Salin blok sertifikat lengkap dari `BEGIN CERTIFICATE` hingga `END CERTIFICATE` (termasuk kedua penandanya) sebagai nilai multiline **`DB_TLS_CA`** di **Variables layanan aplikasi**. Gunakan hanya CA publik dari instans MySQL tersebut, bukan berkas kunci privat. Driver memverifikasi sertifikat server terhadap CA itu; jangan aktifkan pengambilan kunci publik tanpa verifikasi.
 3. Pasang volume khusus ke layanan aplikasi dengan mount path `/data`. Ini terpisah dari volume MySQL. Biarkan MySQL di jaringan privat. Setelah layanan aplikasi berjalan, buat domain publik dari **Settings → Networking**.
 4. Di shell layanan aplikasi, jalankan `node scripts/init-database.js` untuk membuat tabel. Untuk mengisi **database kosong khusus demo**, gunakan `node scripts/init-database.js --demo` sekali sebagai gantinya, lalu salin lampiran dummy dengan `mkdir -p /data/uploads/demo && cp ../database/demo/*.txt /data/uploads/demo/`. Jangan ulangi seed pada database berisi data. Buat admin dengan `node scripts/create-admin.js admin-demo@buktirapi.test` dan simpan kata sandi yang dicetak di tempat pribadi.
 5. Opsional: untuk pembayaran nyata, salin QRIS resmi ke jalur di atas lewat akses volume; jangan commit QRIS. Untuk demo tanpa transfer, gunakan berkas contoh sebagai bukti simulasi.
