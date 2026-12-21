@@ -1,0 +1,185 @@
+/* Palet prototipe dipakai bersama oleh halaman masuk dan ruang kerja. */
+:root {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    color: #152342;
+    background: #f4f7fb;
+    --blue: #1e3a8a;
+    --muted: #51617d;
+    --line: #d8e0ef;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p, dl, dd { margin: 0; }
+h1, h2 { line-height: 1.17; }
+p { line-height: 1.55; }
+button, input, select, textarea { font: inherit; }
+button, input, select, textarea { min-height: 44px; border-radius: 8px; }
+button { padding: 0.6rem 1rem; border: 1px solid transparent; background: var(--blue); color: white; font-weight: 600; cursor: pointer; }
+button:hover:enabled { background: #172d6c; }
+button:disabled { opacity: 0.6; cursor: default; }
+button.secondary { color: var(--blue); background: white; border-color: var(--line); }
+button.secondary:hover:enabled { background: #edf2fc; }
+input, select, textarea { width: 100%; border: 1px solid #aab9d1; background: white; color: #152342; padding: 0.55rem 0.7rem; }
+select { appearance: none; padding-right: 2rem; background-image: linear-gradient(45deg, transparent 50%, #1e3a8a 50%), linear-gradient(135deg, #1e3a8a 50%, transparent 50%); background-position: right 15px center, right 10px center; background-size: 5px 5px; background-repeat: no-repeat; }
+textarea { resize: vertical; }
+label { display: grid; gap: 0.45rem; font-size: 0.94rem; font-weight: 600; }
+label span { color: var(--muted); font-weight: 400; }
+:focus-visible { outline: 3px solid #4d80e4; outline-offset: 3px; }
+.brand { font-size: 1.35rem; letter-spacing: -0.035em; }
+.panel { padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: 14px; background: white; }
+.notice, .error { padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.94rem; }
+.notice { background: #edf2fc; color: #243b70; }
+.error { background: #fff0ee; color: #85261d; }
+
+.auth { display: grid; grid-template-columns: 2fr 3fr; min-height: 72dvh; }
+.auth-intro { display: grid; align-content: center; padding: clamp(1.5rem, 6vw, 5rem); background: var(--blue); color: white; }
+.auth-intro h1 { max-width: 12ch; font-size: clamp(2.2rem, 5vw, 4.5rem); letter-spacing: -0.055em; }
+.auth-intro p { max-width: 35ch; margin-top: 1rem; color: #e0e8ff; }
+.auth-main { display: grid; place-items: center; padding: 1.25rem; }
+.auth-form { display: grid; gap: 1.1rem; width: min(100%, 27rem); box-shadow: 0 12px 36px #1523420a; }
+.auth-form h2 { font-size: 2rem; margin-bottom: 0.25rem; }
+.privacy summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.privacy p { margin-top: 0.5rem; }
+.privacy-check, .checkout-option { display: flex; align-items: flex-start; gap: 0.65rem; }
+.privacy-check input, .checkout-option input { width: 1.1rem; min-height: 1.1rem; margin: 0.18rem 0 0; flex: 0 0 auto; accent-color: var(--blue); }
+
+.workspace { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100dvh; }
+.desktop-sidebar { background: var(--blue); color: white; }
+.sidebar-content { display: flex; flex-direction: column; min-height: 100%; padding: 1.5rem 1.25rem; }
+.desktop-sidebar .sidebar-content { position: sticky; top: 0; min-height: 100dvh; }
+.sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 2rem; }
+.sidebar-content label { margin-bottom: 0.5rem; color: #e0e8ff; }
+.sidebar-content nav { margin-top: 1.5rem; }
+.sidebar-content nav a + a { margin-top: 0.5rem; }
+.sidebar-content a { display: block; padding: 0.7rem 0.8rem; border-radius: 8px; color: white; text-decoration: none; background: #ffffff20; }
+.sidebar-content a:hover { background: #ffffff30; }
+.light-button { background: transparent; border-color: #a8bbef; }
+.light-button:hover:enabled { background: #ffffff25; }
+.logout { margin-top: auto; align-self: flex-start; }
+.topbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0.75rem; min-height: 70px; padding: 0.75rem clamp(1rem, 5vw, 3rem); background: white; border-bottom: 1px solid var(--line); }
+.menu-button { display: none; }
+.dashboard-content { max-width: 74rem; margin: 0 auto; padding: clamp(1rem, 5vw, 3rem); display: grid; gap: 1.25rem; }
+.page-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.page-heading h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -0.035em; }
+.page-heading p, .case-label, dt { color: var(--muted); }
+.page-heading p { margin-top: 0.5rem; }
+.case-panel, .case-form { display: grid; gap: 0.9rem; overflow-wrap: anywhere; }
+.case-panel dl { display: flex; flex-wrap: wrap; gap: 1rem 3rem; padding-block: 0.85rem; border-top: 1px solid var(--line); }
+.case-panel dd { margin-top: 0.3rem; font-size: 1.15rem; font-weight: 650; }
+.case-form fieldset { display: grid; gap: 0.9rem; padding: 0; margin: 0; border: 0; min-width: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Baris bukti tetap terbaca di ponsel, termasuk hash sepanjang 64 karakter. */
+.vault { display: grid; gap: 1.25rem; min-width: 0; scroll-margin-top: 1rem; }
+.vault header p, #file-rules { color: var(--muted); margin-top: 0.35rem; }
+.evidence-form fieldset { display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; min-width: 0; margin: 0; }
+.evidence-form legend { padding-inline: 0.35rem; font-weight: 650; }
+.evidence-form button { justify-self: start; }
+.evidence-form input[type='file'] { padding: 0.45rem; }
+.evidence-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
+.evidence-list { display: grid; gap: 0.65rem; min-width: 0; }
+.evidence-list h3, .evidence-row h4 { margin: 0; }
+.evidence-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.evidence-row { border: 1px solid var(--line); border-radius: 10px; padding: 0.85rem 1rem; }
+.evidence-row-title { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+.evidence-row-title h4 { overflow-wrap: anywhere; min-width: 0; }
+.evidence-metadata { display: flex; flex-wrap: wrap; gap: 0.6rem 1.25rem; margin-top: 0.65rem; font-size: 0.9rem; }
+.evidence-hash { flex-basis: 100%; min-width: 0; }
+.evidence-hash code { color: var(--blue); overflow-wrap: anywhere; }
+
+/* Gunakan tata letak dan komponen formulir yang sama pada fitur perkara. */
+.case-tool { display: grid; gap: 1rem; min-width: 0; scroll-margin-top: 1rem; overflow-wrap: anywhere; }
+.case-tool h3 { margin: 0; font-size: 1.05rem; }
+.tool-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.7rem; }
+.tool-list, .tag-list { margin: 0; padding: 0; list-style: none; }
+.tool-list { display: grid; gap: 0.75rem; }
+.tool-row { display: grid; gap: 0.55rem; padding: 0.9rem; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.tool-row-heading { display: flex; gap: 0.6rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.tool-form { display: grid; gap: 0.75rem; min-width: 0; padding: 0; border: 0; margin: 0; }
+.tool-form-field { display: grid; gap: 0.45rem; }
+.tag-list { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0.4rem; }
+.tag-list li { border-radius: 6px; padding: 0.2rem 0.5rem; font-size: 0.92rem; color: var(--blue); background: #edf2fc; }
+.tool-note { white-space: pre-wrap; }
+.timeline-list .tool-row { border-inline-start: 3px solid var(--blue); }
+.event-date { color: var(--blue); font-weight: 600; }
+.event-links { margin: 0.3rem 0 0; padding-inline-start: 1.2rem; }
+.event-links a { color: var(--blue); }
+.evidence-row:target { border-color: var(--blue); scroll-margin-top: 1rem; }
+.evidence-options { display: grid; gap: 0.5rem; padding: 0.7rem; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.evidence-options label { display: flex; gap: 0.55rem; align-items: center; padding-block: 0.3rem; }
+.evidence-options input { width: 1rem; min-height: 1rem; flex: 0 0 1rem; }
+.tool-button { justify-self: start; }
+.checkout-form { display: grid; gap: 1rem; }
+.checkout-options { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.checkout-option { padding: 0.7rem; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.checkout-option:has(input:checked) { border-color: var(--blue); background: #edf2fc; }
+.checkout-qris { display: block; width: min(100%, 24rem); height: auto; border-radius: 8px; }
+.tool-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.admin-header .brand { margin-right: auto; }
+.admin-section, .admin-review { display: grid; gap: 0.85rem; min-width: 0; }
+.admin-review { overflow-wrap: anywhere; }
+.admin-review h3 { margin: 0; }
+.admin-description { white-space: pre-wrap; }
+
+/* Halaman publik menggunakan palet yang sama dengan ruang kerja. */
+.landing { --gutter: clamp(1rem, 5vw, 4.5rem); display: flex; flex-direction: column; min-height: 100dvh; background: #f4f7fb; }
+.landing > main { flex: 1; }
+.landing-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding: 0.85rem var(--gutter); background: white; border-bottom: 1px solid var(--line); }
+.landing-header a { color: var(--blue); text-decoration: none; }
+.landing-header nav { display: flex; flex-wrap: wrap; gap: clamp(0.8rem, 3vw, 2rem); }
+.landing-header nav a:hover { text-decoration: underline; }
+.landing-header nav a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.4em; }
+.public-brand { display: inline-flex; align-items: center; gap: 0.45rem; }
+.public-logo { display: block; width: auto; height: 2rem; max-width: 4.5rem; object-fit: contain; }
+.logo-placeholder { display: grid; place-items: center; height: 2rem; min-width: 2rem; padding-inline: 0.3rem; border-radius: 6px; background: var(--blue); color: white; font-size: 0.78rem; font-weight: 700; }
+.landing-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr); align-items: center; gap: clamp(1.5rem, 6vw, 5rem); padding: clamp(2.5rem, 8vw, 7rem) var(--gutter); background: var(--blue); color: white; }
+.landing-hero h1 { font-size: clamp(2.7rem, 7vw, 5.7rem); letter-spacing: -0.06em; }
+.landing-hero p { margin-block: 1rem; max-width: 40ch; }
+.landing-hero button { background: white; color: var(--blue); }
+.landing-hero button:hover:enabled { background: #e0e8ff; }
+/* Beri ruang untuk keseluruhan logo tanpa memotong gambar pada layar kecil. */
+.landing-brand-visual { display: grid; place-items: center; min-height: clamp(12rem, 24vw, 22rem); overflow: hidden; border: 1px solid #6b84c0; border-radius: 16px; background: #162f73; }
+.hero-logo { display: block; width: 100%; height: auto; }
+.landing-section { padding: clamp(1.75rem, 5vw, 3.5rem) var(--gutter) 0; scroll-margin-top: 1rem; }
+.landing-section h2 { margin-bottom: 1rem; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.lawyer-profile { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; width: fit-content; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.lawyer-profile h3 { margin: 0 0 0.25rem; }
+.lawyer-photo { width: 4.25rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 36%, #8298c9 0 17%, transparent 18%), radial-gradient(circle at 50% 98%, #8298c9 0 38%, #edf2fc 39%); }
+.landing-disclaimer { margin-top: 1rem; border-left: 4px solid var(--blue); border-radius: 8px; padding: 1rem; background: #e9effa; }
+.landing-disclaimer h3 { margin: 0 0 0.25rem; }
+.landing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.9rem; }
+.landing-grid article { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 1.15rem; }
+.landing-grid h3 { margin: 0 0 0.4rem; }
+.landing-grid p, .landing-grid li { color: var(--muted); }
+.landing-grid .plan-price { font-weight: 650; color: var(--blue); }
+.plan-grid { margin-top: 1rem; }
+.public-footer { display: flex; align-items: baseline; gap: 1rem 2rem; flex-wrap: wrap; padding: 2rem var(--gutter); margin-top: 2.5rem; background: #162f73; color: white; }
+.public-footer address { font-style: normal; line-height: 1.5; }
+.public-content { max-width: 68rem; }
+.public-content h1 { margin-bottom: 1rem; font-size: clamp(2rem, 6vw, 3.5rem); }
+.public-content h2 { margin-block: 1rem 0.4rem; }
+.public-content li { margin-bottom: 0.65rem; line-height: 1.5; }
+.shared-dossier { width: min(100%, 68rem); margin: 0 auto; padding: clamp(1rem, 5vw, 3rem); }
+.shared-dossier .brand, .shared-dossier a { color: var(--blue); }
+.shared-dossier iframe { width: 100%; min-height: 68vh; border: 1px solid var(--line); border-radius: 8px; }
+
+/* Dialog bawaan menangani fokus, Escape, dan interaksi di luar panel. */
+.drawer { position: fixed; inset: 0 auto 0 0; width: min(19rem, 88vw); max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: 0; background: var(--blue); color: white; }
+.drawer::backdrop { background: #101a35a6; }
+.drawer[open] { animation: slide-in 180ms ease-out; }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+
+@media (max-width: 760px) {
+    .landing-header nav { order: 1; width: 100%; }
+    .landing-hero { grid-template-columns: 1fr; }
+    .workspace, .auth { grid-template-columns: 1fr; }
+    .auth { align-content: start; }
+    .auth-intro { gap: 1.5rem; }
+    .desktop-sidebar { display: none; }
+    .menu-button { display: inline-block; margin-right: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drawer[open] { animation: none; }
+}

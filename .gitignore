@@ -1,0 +1,4 @@
+# Konfigurasi lokal dan produksi tidak masuk Git; template kosong boleh disertakan.
+.env
+.env.*
+!.env.example
