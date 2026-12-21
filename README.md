@@ -70,3 +70,23 @@ Ruang kerja kolaborasi yang sudah dimiliki akun lama tidak dihapus, tetapi Firm/
 Gambar QRIS disediakan per instalasi dan tidak disimpan di Git. QRIS tidak mengonfirmasi transaksi secara otomatis; admin tetap memverifikasi bukti.
 
 Alur kode berjalan dari halaman React ke layanan API, route Express, controller, dan model SQL. Lihat [ERD](src_web/database/erd.md) dan [kontrak API](src_web/backend/api-contract.md).
+
+## Deploy ke Railway
+
+1. Hubungkan branch `main` ke layanan aplikasi. Gunakan root repositori (`/`) dan biarkan perintah build/start bawaan agar Railway memakai [Dockerfile](./Dockerfile). Satu layanan menyajikan React dan `/api`.
+2. Tambahkan layanan MySQL ke proyek yang sama. Pada layanan **aplikasi**, isi Variables berikut jika nama layanan database adalah `MySQL`. Ganti nama dalam referensi bila layanan database memakai nama lain.
+
+   ```text
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   BUKTIRAPI_UPLOADS_DIR=/data/uploads
+   BUKTIRAPI_QRIS_PATH=/data/payment-assets/qris.png
+   ```
+
+   Isi `JWT_SECRET` dengan rahasia baru minimal 32 byte di Railway. Jangan salin kredensial lokal atau menetapkan `PORT` lokal; aplikasi menggunakan port dari Railway.
+3. Pasang volume khusus ke layanan aplikasi dengan mount path `/data`. Ini terpisah dari volume MySQL. Biarkan MySQL di jaringan privat. Setelah layanan aplikasi berjalan, buat domain publik dari **Settings → Networking**.
+4. Di shell layanan aplikasi, jalankan `node scripts/init-database.js` untuk membuat tabel. Untuk mengisi **database kosong khusus demo**, gunakan `node scripts/init-database.js --demo` sekali sebagai gantinya, lalu salin lampiran dummy dengan `mkdir -p /data/uploads/demo && cp ../database/demo/*.txt /data/uploads/demo/`. Jangan ulangi seed pada database berisi data. Buat admin dengan `node scripts/create-admin.js admin-demo@buktirapi.test` dan simpan kata sandi yang dicetak di tempat pribadi.
+5. Opsional: untuk pembayaran nyata, salin QRIS resmi ke jalur di atas lewat akses volume; jangan commit QRIS. Untuk demo tanpa transfer, gunakan berkas contoh sebagai bukti simulasi.

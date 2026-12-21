@@ -1,0 +1,10 @@
+.git
+.github
+docs_artikel/
+ketentuan/
+prototype/
+**/node_modules
+**/dist
+**/.env*
+**/uploads
+**/payment-assets

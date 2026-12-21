@@ -1,5 +1,6 @@
-// Jalankan API lokal dan gunakan format kesalahan yang sama untuk seluruh endpoint.
+// Jalankan API dan frontend produksi dari origin yang sama.
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import { api } from './routes/api.js';
 
 const app = express();
@@ -9,6 +10,12 @@ app.use('/api', (_req, res, next) => {
     next();
 });
 app.use('/api', express.json({ limit: '16kb' }), api);
+
+// Rute halaman memakai hash, sehingga browser cukup menerima index dari root.
+if (process.env.NODE_ENV === 'production') {
+    const frontendDirectory = fileURLToPath(new URL('../frontend/dist/', import.meta.url));
+    app.use(express.static(frontendDirectory));
+}
 
 app.use((_req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Endpoint tidak ditemukan.' } });
@@ -24,4 +31,5 @@ app.use((error, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT ?? 3001);
-app.listen(port, '127.0.0.1', () => console.log(`BuktiRapi API berjalan di http://127.0.0.1:${port}`));
+const host = process.env.HOST ?? '127.0.0.1';
+app.listen(port, host, () => console.log(`BuktiRapi berjalan di http://${host}:${port}`));

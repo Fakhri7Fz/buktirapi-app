@@ -1,5 +1,6 @@
 // Checkout menahan PDF dan konsultasi sampai bukti pembayaran terverifikasi.
 import multer from 'multer';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choosePackage, readCheckout, submitConsultation, submitProof } from '../models/dossier-orders.js';
 import { validDate } from './validation.js';
@@ -8,7 +9,9 @@ const prices = { basic: 49000, assist: 249000 };
 const invalid = { error: { code: 'INVALID_INPUT', message: 'Periksa data yang dikirim.' } };
 const paymentRequired = { error: { code: 'PAYMENT_REQUIRED', message: 'Pembayaran dossier belum terverifikasi.' } };
 const assistRequired = { error: { code: 'ASSIST_REQUIRED', message: 'Layanan ini memerlukan paket Assist yang terverifikasi.' } };
-const qrisPath = fileURLToPath(new URL('../payment-assets/qris.png', import.meta.url));
+const qrisPath = process.env.BUKTIRAPI_QRIS_PATH
+    ? resolve(process.env.BUKTIRAPI_QRIS_PATH)
+    : fileURLToPath(new URL('../payment-assets/qris.png', import.meta.url));
 const qrisUnavailable = { error: { code: 'QRIS_UNAVAILABLE', message: 'Gambar QRIS belum tersedia.' } };
 const receiveFile = multer({
     storage: multer.memoryStorage(),
