@@ -3,7 +3,9 @@ import { pipeline } from 'node:stream/promises';
 import { PDFDocument } from 'pdfkit';
 import { readDossier } from '../models/summary.js';
 
-const navy = '#1e3a8a';
+const maroon = '#6f2434';
+const cream = '#fdf6f0';
+const ink = '#331b1e';
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const calendar = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
 const jakarta = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
@@ -14,14 +16,22 @@ const formatTimestamp = (value) => jakarta.format(new Date(value)) + ' WIB';
 export function buildPdf({ item, evidences, events }) {
     const doc = new PDFDocument({
         size: 'A4',
+        autoFirstPage: false,
         margins: { top: 65, left: 50, right: 50, bottom: 54 },
         info: { Title: `Dossier BuktiRapi - Perkara ${item.id}`, Author: 'BuktiRapi' },
     });
-    const text = (value) => doc.font('Helvetica').fontSize(10).fillColor('#152342').text(value, { lineGap: 3 });
-    const heading = (value) => doc.moveDown().font('Helvetica-Bold').fontSize(14).fillColor(navy).text(value);
-    const entry = (value) => doc.moveDown(0.6).font('Helvetica-Bold').fontSize(11).fillColor('#152342').text(value);
+    // Warna latar dan garis judul diterapkan juga pada halaman lanjutan otomatis.
+    doc.on('pageAdded', () => {
+        const { width, height } = doc.page;
+        doc.save().rect(0, 0, width, height).fill(cream).rect(0, 0, width, 12).fill(maroon).restore();
+        doc.fillColor(ink);
+    });
+    doc.addPage();
+    const text = (value) => doc.font('Helvetica').fontSize(10).fillColor(ink).text(value, { lineGap: 3 });
+    const heading = (value) => doc.moveDown().font('Helvetica-Bold').fontSize(14).fillColor(maroon).text(value);
+    const entry = (value) => doc.moveDown(0.6).font('Helvetica-Bold').fontSize(11).fillColor(ink).text(value);
 
-    doc.font('Helvetica-Bold').fontSize(24).fillColor(navy).text('Dossier Perkara');
+    doc.font('Helvetica-Bold').fontSize(24).fillColor(maroon).text('Dossier Perkara');
     entry(item.title);
     text(`Nomor perkara: ${item.id}  |  Status: Aktif`);
     text(`Perkara dibuat: ${formatTimestamp(item.createdAt.replace(' ', 'T') + 'Z')}`);

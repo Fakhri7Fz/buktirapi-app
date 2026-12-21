@@ -10,16 +10,16 @@ export async function getOrganizer(req, res) {
 export async function saveEvidenceLabels(req, res) {
     const evidenceId = parseId(req.params.evidenceId);
     const { categoryId, notes, tags } = req.body ?? {};
-    if (!evidenceId || (categoryId !== null && !parseId(categoryId))
-        || (notes !== null && (typeof notes !== 'string' || notes.length > 2000))
-        || !Array.isArray(tags) || tags.length > 12
+    if (!evidenceId || !parseId(categoryId)
+        || typeof notes !== 'string' || !notes.trim() || notes.length > 2000
+        || !Array.isArray(tags) || !tags.length || tags.length > 12
         || tags.some((tag) => typeof tag !== 'string' || !tag.trim() || tag.trim().length > 60 || /[,\x00-\x1f\x7f]/.test(tag))) {
         return res.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Periksa pilihan kategori, catatan, dan tag.' } });
     }
 
     const tagNames = [...new Set(tags.map((tag) => tag.trim()))].sort();
     const error = await updateEvidenceLabels(req.caseId, evidenceId, {
-        categoryId: parseId(categoryId), notes: notes?.trim() || null, tags: tagNames,
+        categoryId: parseId(categoryId), notes: notes.trim(), tags: tagNames,
     });
     if (error === 'EVIDENCE_NOT_FOUND') {
         return res.status(404).json({ error: { code: error, message: 'Bukti tidak ditemukan dalam perkara ini.' } });

@@ -38,7 +38,7 @@ export default function Vault({ currentCase, token, onLogout, onEvidenceAdded })
         return () => request.abort();
     }, [currentCase.id, token, onLogout, revision]);
 
-    // Hilangkan metadata opsional yang kosong sebelum mengirim multipart.
+    // Kirim berkas dan metadata wajib dalam satu permintaan multipart.
     async function submit(event) {
         event.preventDefault();
         const form = event.currentTarget;
@@ -49,9 +49,6 @@ export default function Vault({ currentCase, token, onLogout, onEvidenceAdded })
         if (!file?.size || file.size > maxFileSize) {
             setActionError('Pilih berkas nonkosong dengan ukuran maksimal 25 MiB.');
             return;
-        }
-        for (const field of ['evidenceDate', 'source', 'notes']) {
-            if (!data.get(field)?.trim()) data.delete(field);
         }
         setUploading(true);
         try {
@@ -95,10 +92,10 @@ export default function Vault({ currentCase, token, onLogout, onEvidenceAdded })
                     <label>Berkas<input type="file" name="file" accept=".jpg,.jpeg,.png,.pdf,.mp4,.txt" aria-describedby="file-rules" required /></label>
                     <p id="file-rules">JPG, PNG, PDF, MP4, atau TXT UTF-8. Maksimal 25 MiB per berkas.</p>
                     <div className="evidence-fields">
-                        <label>Tanggal bukti (opsional)<input type="date" name="evidenceDate" min="1000-01-01" max="9999-12-31" /></label>
-                        <label>Sumber (opsional)<input name="source" maxLength={160} placeholder="Contoh: mutasi rekening" /></label>
+                        <label>Tanggal bukti<input type="date" name="evidenceDate" min="1000-01-01" max="9999-12-31" required /></label>
+                        <label>Sumber<input name="source" maxLength={160} placeholder="Contoh: mutasi rekening" required /></label>
                     </div>
-                    <label>Catatan (opsional)<textarea name="notes" rows={2} maxLength={2000} /></label>
+                    <label>Catatan<textarea name="notes" rows={2} maxLength={2000} required /></label>
                     <button type="submit">{uploading ? 'Mengunggah…' : 'Unggah bukti'}</button>
                 </fieldset>
             </form>

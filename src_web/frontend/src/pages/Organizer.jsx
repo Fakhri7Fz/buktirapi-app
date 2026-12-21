@@ -32,8 +32,8 @@ export default function Organizer({ caseId, token, onLogout, resource }) {
         setSaving(true);
         try {
             await saveEvidenceLabels(token, caseId, evidenceId, {
-                categoryId: Number(fields.get('categoryId')) || null,
-                notes: fields.get('notes') || null,
+                categoryId: Number(fields.get('categoryId')),
+                notes: fields.get('notes'),
                 tags,
             });
             setEditingId(null);
@@ -79,14 +79,14 @@ export default function Organizer({ caseId, token, onLogout, resource }) {
                             {editingId === item.id
                                 ? <form onSubmit={(event) => save(event, item.id)}>
                                     <fieldset className="tool-form" disabled={saving}>
-                                        <label>Kategori<select name="categoryId" defaultValue={item.categoryId ?? ''}>
-                                            <option value="">Tanpa kategori</option>
+                                        <label>Kategori<select name="categoryId" defaultValue={item.categoryId ?? ''} required>
+                                            <option value="">Pilih kategori</option>
                                             {data.categories.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
                                         </select></label>
-                                        <label>Tag (pisahkan dengan koma)<input name="tags" defaultValue={item.tags.join(', ')} maxLength={744} /></label>
+                                        <label>Tag (pisahkan dengan koma)<input name="tags" defaultValue={item.tags.join(', ')} maxLength={744} required /></label>
                                         <div className="tool-form-field">
                                             <label htmlFor={`notes-${item.id}`}>Catatan</label>
-                                            <textarea id={`notes-${item.id}`} name="notes" rows={3} maxLength={2000} defaultValue={item.notes ?? ''} />
+                                            <textarea id={`notes-${item.id}`} name="notes" rows={3} maxLength={2000} defaultValue={item.notes ?? ''} required />
                                         </div>
                                         {saveError && <p className="error" role="alert">{saveError}</p>}
                                         <div className="actions">

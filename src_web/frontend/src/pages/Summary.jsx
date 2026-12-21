@@ -76,6 +76,7 @@ export default function Summary({ currentCase, token, onLogout, checkout }) {
                 {!paid && !owner && <p>Pemilik perkara perlu menyelesaikan pembayaran sebelum dossier dapat diunduh.</p>}
                 {owner && order?.status === 'under_review' && <p className="notice" role="status">Bukti pembayaran diterima dan menunggu verifikasi.</p>}
                 {owner && paid && <p className="notice" role="status">Pembayaran {selectedPackage?.name} terverifikasi. {order.packageCode === 'assist' && <a href="#connect-lawyer">Ajukan konsultasi</a>}</p>}
+                {owner && paid && order.reviewNote && <p>Catatan admin: {order.reviewNote}</p>}
                 {owner && order?.status === 'rejected' && <p className="error" role="status">Bukti pembayaran ditolak. {order.reviewNote || 'Silakan unggah ulang bukti pembayaran.'}</p>}
                 {owner && choosing && (!order || canSubmitProof) && (
                     <form className="checkout-form" onSubmit={choose}>

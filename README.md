@@ -64,7 +64,7 @@ Gunakan email yang belum terdaftar. Perintah ini membuat akun khusus dan menampi
 1. Sebagai pengguna, pilih paket dari **Summary**. Jika `src_web/backend/payment-assets/qris.png` tersedia, checkout menampilkan QRIS itu kepada pemilik perkara. Untuk demo tanpa transfer, gunakan contoh bukti; untuk pembayaran sungguhan, unggah bukti transaksi setelah membayar sesuai nominal pesanan.
 2. Masuk sebagai admin dari browser atau profil yang berbeda. Di **Verifikasi pembayaran**, unduh bukti, lalu setujui atau tolak dengan alasan. Bukti yang ditolak bisa diunggah ulang oleh pengguna.
 3. Sebagai pengguna, klik **Cek status pembayaran**, lalu unduh dossier PDF setelah disetujui. Untuk Assist, boleh langsung unduh tanpa menunggu konsultasi.
-4. Untuk Assist, kirim ringkasan dan pilihan jadwal (WIB) di **Connect Lawyer**. Admin dapat memperbarui status dengan catatan melalui **Permohonan konsultasi**. Pengguna melihat keputusan melalui **Cek status konsultasi**.
+4. Untuk Assist, isi nomor WhatsApp, ringkasan, dan pilihan jadwal (WIB) di **Connect Lawyer**. Setelah pengajuan tersimpan, buka pesan yang sudah terisi ke WhatsApp admin dan tekan **Kirim**. Admin dapat memperbarui status dengan catatan melalui **Permohonan konsultasi**. Pengguna melihat keputusan melalui **Cek status konsultasi**.
 
 Ruang kerja kolaborasi yang sudah dimiliki akun lama tidak dihapus, tetapi Firm/Team tidak lagi ditawarkan sebagai paket.
 Gambar QRIS disediakan per instalasi dan tidak disimpan di Git. QRIS tidak mengonfirmasi transaksi secara otomatis; admin tetap memverifikasi bukti.
@@ -92,3 +92,5 @@ Alur kode berjalan dari halaman React ke layanan API, route Express, controller,
 3. Pasang volume khusus ke layanan aplikasi dengan mount path `/data`. Ini terpisah dari volume MySQL. Biarkan MySQL di jaringan privat. Setelah layanan aplikasi berjalan, buat domain publik dari **Settings → Networking**.
 4. Di shell layanan aplikasi, jalankan `node scripts/init-database.js` untuk membuat tabel. Untuk mengisi **database kosong khusus demo**, gunakan `node scripts/init-database.js --demo` sekali sebagai gantinya, lalu salin lampiran dummy dengan `mkdir -p /data/uploads/demo && cp ../database/demo/*.txt /data/uploads/demo/`. Jangan ulangi seed pada database berisi data. Buat admin dengan `node scripts/create-admin.js admin-demo@buktirapi.test` dan simpan kata sandi yang dicetak di tempat pribadi.
 5. Opsional: untuk pembayaran nyata, salin QRIS resmi ke jalur di atas lewat akses volume; jangan commit QRIS. Untuk demo tanpa transfer, gunakan berkas contoh sebagai bukti simulasi.
+
+Untuk deployment yang sudah memakai database sebelumnya, terapkan skema baru dengan `node scripts/init-database.js` **tanpa `--demo`**. Tabel kontak konsultasi ditambahkan tanpa mengubah pengajuan lama atau melakukan seed ulang.

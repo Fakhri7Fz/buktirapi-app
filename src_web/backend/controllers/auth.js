@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { createAccessToken, tokenLifetime, verifyAccessToken } from '../config/auth.js';
 import { deriveKey, hashPassword } from '../config/password.js';
 import { findUserByEmail, insertUser, isAdminAccount } from '../models/users.js';
+import { normalizePhone } from './validation.js';
 
 const invalidCredentials = { error: { code: 'INVALID_CREDENTIALS', message: 'Email atau kata sandi salah.' } };
 const unauthorized = { error: { code: 'UNAUTHORIZED', message: 'Silakan masuk kembali.' } };
@@ -29,9 +30,9 @@ export async function register(req, res) {
     const { name, email, phone, password, privacyAccepted } = req.body ?? {};
     const normalizedEmail = normalizeEmail(email);
     const trimmedName = typeof name === 'string' ? name.trim() : '';
-    const normalizedPhone = typeof phone === 'string' ? phone.trim().replace(/[ ()-]/g, '') : '';
+    const normalizedPhone = normalizePhone(phone);
     if (!trimmedName || trimmedName.length > 120 || !validEmail(normalizedEmail)
-        || !/^\+?\d{8,15}$/.test(normalizedPhone) || privacyAccepted !== true
+        || !normalizedPhone || privacyAccepted !== true
         || typeof password !== 'string' || password.length < 12 || password.length > 1024) {
         return res.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Isi nama, email, nomor HP, kata sandi minimal 12 karakter, dan setujui kebijakan privasi.' } });
     }

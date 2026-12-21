@@ -17,6 +17,11 @@ export default function Timeline({ caseId, token, onLogout, evidenceResource }) 
     async function save(event) {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
+        const evidenceIds = fields.getAll('evidence').map(Number);
+        if (!evidenceIds.length) {
+            setSaveError('Pilih minimal satu bukti pendukung.');
+            return;
+        }
         setSaving(true);
         setSaveError('');
         try {
@@ -24,8 +29,8 @@ export default function Timeline({ caseId, token, onLogout, evidenceResource }) 
                 title: fields.get('title'),
                 description: fields.get('description'),
                 eventDate: fields.get('date'),
-                eventTime: fields.get('time') || null,
-                evidenceIds: fields.getAll('evidence').map(Number),
+                eventTime: fields.get('time'),
+                evidenceIds,
             });
             setShowForm(false);
             setNotice('Kejadian dan tautan bukti tersimpan.');
@@ -50,21 +55,21 @@ export default function Timeline({ caseId, token, onLogout, evidenceResource }) 
                     <label>Judul kejadian<input name="title" maxLength={160} required /></label>
                     <div className="tool-fields">
                         <label>Tanggal kejadian<input type="date" name="date" min="1000-01-01" max="9999-12-31" required /></label>
-                        <label>Jam kejadian WIB (opsional)<input type="time" name="time" /></label>
+                        <label>Jam kejadian WIB<input type="time" name="time" required /></label>
                     </div>
-                    <label>Uraian (opsional)<textarea name="description" maxLength={2000} rows={3} /></label>
+                    <label>Uraian<textarea name="description" maxLength={2000} rows={3} required /></label>
                     <fieldset className="evidence-options">
-                        <legend>Bukti pendukung (opsional)</legend>
+                        <legend>Bukti pendukung (pilih minimal satu)</legend>
                         {evidenceResource.loading && <p role="status">Memuat pilihan bukti…</p>}
                         {evidenceResource.error && <button type="button" className="secondary" onClick={evidenceResource.refresh}>Muat ulang pilihan bukti</button>}
-                        {!evidenceResource.loading && !evidenceResource.error && !evidence.length && <p>Belum ada bukti pada perkara ini.</p>}
+                        {!evidenceResource.loading && !evidenceResource.error && !evidence.length && <p><a href="#vault">Unggah bukti di Vault</a> sebelum mencatat kejadian.</p>}
                         {evidence.map((item) => (
                             <label key={item.id}><input type="checkbox" name="evidence" value={item.id} /> {item.originalName}</label>
                         ))}
                     </fieldset>
                     {saveError && <p className="error" role="alert">{saveError}</p>}
                     <div className="actions">
-                        <button type="submit">{saving ? 'Menyimpan…' : 'Simpan kejadian'}</button>
+                        <button type="submit" disabled={evidenceResource.loading || Boolean(evidenceResource.error) || !evidence.length}>{saving ? 'Menyimpan…' : 'Simpan kejadian'}</button>
                         <button type="button" className="secondary" onClick={() => setShowForm(false)}>Batal</button>
                     </div>
                 </fieldset>

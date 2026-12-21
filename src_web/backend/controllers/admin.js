@@ -15,9 +15,8 @@ function validSubmissionTime(value) {
         && /^ (?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{3})?$/.test(value.slice(10));
 }
 
-function validReviewNote(note, status) {
-    if (note === undefined || note === null) return status !== 'rejected';
-    return typeof note === 'string' && note.trim().length <= 500 && (status !== 'rejected' || Boolean(note.trim()));
+function validReviewNote(note) {
+    return typeof note === 'string' && Boolean(note.trim()) && note.trim().length <= 500;
 }
 
 export async function showPayments(_req, res) {
@@ -43,10 +42,10 @@ export async function downloadPaymentProof(req, res) {
 export async function decidePayment(req, res) {
     const caseId = parseId(req.params.caseId);
     const { submittedAt, status, note } = req.body ?? {};
-    if (!caseId || !validSubmissionTime(submittedAt) || !['verified', 'rejected'].includes(status) || !validReviewNote(note, status)) {
+    if (!caseId || !validSubmissionTime(submittedAt) || !['verified', 'rejected'].includes(status) || !validReviewNote(note)) {
         return res.status(400).json(invalid);
     }
-    if (!await reviewPayment(caseId, submittedAt, status, note?.trim() || null)) return res.status(409).json(stale);
+    if (!await reviewPayment(caseId, submittedAt, status, note.trim())) return res.status(409).json(stale);
     return res.json({ data: { status } });
 }
 
@@ -59,9 +58,9 @@ export async function decideConsultation(req, res) {
     const caseId = parseId(req.params.caseId);
     const { previousStatus, status, note } = req.body ?? {};
     if (!caseId || typeof previousStatus !== 'string' || !Object.hasOwn(consultationTransitions, previousStatus)
-        || !consultationTransitions[previousStatus].includes(status) || !validReviewNote(note, status)) {
+        || !consultationTransitions[previousStatus].includes(status) || !validReviewNote(note)) {
         return res.status(400).json(invalid);
     }
-    if (!await reviewConsultation(caseId, previousStatus, status, note?.trim() || null)) return res.status(409).json(stale);
+    if (!await reviewConsultation(caseId, previousStatus, status, note.trim())) return res.status(409).json(stale);
     return res.json({ data: { status } });
 }

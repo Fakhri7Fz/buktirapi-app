@@ -7,17 +7,17 @@ export async function listCases(req, res) {
 
 // Normalisasi input sebelum menyimpan perkara atas nama pengguna dari sesi.
 export async function createCase(req, res) {
-    const { title, description = null, lossAmountIdr = null } = req.body ?? {};
+    const { title, description, lossAmountIdr } = req.body ?? {};
     const trimmedTitle = typeof title === 'string' ? title.trim() : '';
     if (!trimmedTitle || trimmedTitle.length > 160
-        || (description !== null && (typeof description !== 'string' || description.length > 2000))
-        || (lossAmountIdr !== null && (!Number.isInteger(lossAmountIdr) || lossAmountIdr < 0 || lossAmountIdr > 4294967295))) {
+        || typeof description !== 'string' || !description.trim() || description.length > 2000
+        || !Number.isInteger(lossAmountIdr) || lossAmountIdr < 0 || lossAmountIdr > 4294967295) {
         return res.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Periksa judul, deskripsi, dan nominal kerugian.' } });
     }
 
     const result = await insertActiveCase(req.userId, {
         title: trimmedTitle,
-        description: description?.trim() || null,
+        description: description.trim(),
         lossAmountIdr,
     });
     if (result.error === 'UNAUTHORIZED') {

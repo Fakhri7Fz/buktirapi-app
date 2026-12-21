@@ -1,6 +1,7 @@
 // Halaman publik berbagi navigasi dan kontak yang sama sebelum pengguna masuk.
 import { useState } from 'react';
 import { dossierPackages } from '../services/dossierPackages.js';
+import { adminWhatsAppNumber, adminWhatsAppUrl } from '../services/contact.js';
 
 const features = [
     ['Vault', 'Simpan berkas bukti beserta catatan hash SHA-256.'],
@@ -24,7 +25,6 @@ export function PublicHeader({ page, onMode }) {
     return (
         <header className="landing-header">
             <a className="public-brand" href="#/beranda" onClick={() => onMode(null)} aria-label="BuktiRapi, Beranda">
-                <PublicLogo filename="logo-upi.png" label="Universitas Pendidikan Indonesia" placeholder="UPI" className="public-logo" />
                 <span className="brand">BuktiRapi</span>
             </a>
             <nav aria-label="Navigasi publik">
@@ -38,11 +38,21 @@ export function PublicHeader({ page, onMode }) {
 }
 
 export function PublicFooter() {
-    return <footer className="public-footer"><strong>BuktiRapi</strong><address>Email: belum tersedia<br />Alamat: belum tersedia</address></footer>;
+    return (
+        <footer className="public-footer">
+            <strong>BuktiRapi</strong>
+            <address>
+                <a href="mailto:salmanurarifin05@student.upi.edu">salmanurarifin05@student.upi.edu</a><br />
+                Jl. Sersan Surip No. 164C–169A, Ledeng, Kota Bandung<br />
+                <a href={adminWhatsAppUrl} target="_blank" rel="noopener noreferrer">WhatsApp: {adminWhatsAppNumber}</a>
+            </address>
+        </footer>
+    );
 }
 
-// Tampilkan identitas BuktiRapi di hero sementara header memuat identitas UPI.
+// Logo produk menjadi fokus hero; header hanya memuat nama BuktiRapi.
 function Home({ onMode }) {
+    const [portraitUnavailable, setPortraitUnavailable] = useState(false);
     return (
         <>
             <section className="landing-hero">
@@ -58,8 +68,36 @@ function Home({ onMode }) {
             <section className="landing-section">
                 <h2>Advokat mitra</h2>
                 <article className="lawyer-profile">
-                    <div className="lawyer-photo" role="img" aria-label="Placeholder foto advokat" />
-                    <div><h3>Nama advokat — placeholder</h3><p>Profil mitra konsultasi akan ditampilkan di sini.</p></div>
+                    <div className="lawyer-identity">
+                        {portraitUnavailable
+                            ? <div className="lawyer-initials" aria-hidden="true">FR</div>
+                            : <img className="lawyer-portrait" src={`${import.meta.env.BASE_URL}assets/advokat/fajar-ramadhan.jpg`}
+                                alt="Foto Fajar Ramadhan" width="84" height="84" loading="lazy"
+                                onError={() => setPortraitUnavailable(true)} />}
+                        <div>
+                            <h3>Fajar Ramadhan, S.H., M.H.</h3>
+                            <p>PERADI · Kota Bandung</p>
+                            <a href="mailto:ramadhanfajar081@gmail.com">ramadhanfajar081@gmail.com</a>
+                        </div>
+                    </div>
+                    <p>Spesialis perkara ketenagakerjaan, bisnis, dan pertanahan.</p>
+                    <div className="lawyer-details">
+                        <div>
+                            <h4>Pendidikan</h4>
+                            <ul>
+                                <li>S1 Universitas Islam Bandung — lulus 2019</li>
+                                <li>Pendidikan advokat — 2019</li>
+                                <li>S2 Universitas Padjadjaran — lulus 2023</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Pengalaman</h4>
+                            <ul>
+                                <li>IHSG Lawfirm — Managing Partner, 2021–sekarang</li>
+                                <li>Zarf Lawfirm — Associate, 2026–sekarang</li>
+                            </ul>
+                        </div>
+                    </div>
                 </article>
             </section>
             <section className="landing-section">

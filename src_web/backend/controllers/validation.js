@@ -11,3 +11,8 @@ export function validDate(value) {
     const date = new Date(value + 'T00:00:00Z');
     return !Number.isNaN(date.valueOf()) && date.toISOString().startsWith(value);
 }
+// Gunakan aturan yang sama untuk nomor kontak pendaftaran dan pengajuan.
+export function normalizePhone(value) {
+    const phone = typeof value === 'string' ? value.trim().replace(/[ ()-]/g, '') : '';
+    return /^\+?\d{8,15}$/.test(phone) ? phone : null;
+}

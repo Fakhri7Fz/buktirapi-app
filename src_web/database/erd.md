@@ -7,6 +7,7 @@ erDiagram
     USERS ||--o{ CASES : memiliki
     CASES ||--o| DOSSIER_ORDERS : membeli
     DOSSIER_ORDERS ||--o| CONSULTATION_REQUESTS : membuka_pengajuan
+    CONSULTATION_REQUESTS ||--o| CONSULTATION_CONTACTS : memiliki_nomor_whatsapp
     USERS ||--o{ CASE_MEMBERS : tercatat
     CASES ||--o{ CASE_MEMBERS : mencakup
     USERS ||--o| WORKSPACES : mengelola

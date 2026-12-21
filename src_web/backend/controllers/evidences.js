@@ -101,13 +101,14 @@ export async function uploadEvidence(req, res) {
     let saved = false;
     try {
         const fields = req.body ?? {};
-        const { evidenceDate = null, source = null, notes = null } = fields;
+        const { evidenceDate, source, notes } = fields;
         const categoryId = parseId(fields.categoryId);
         const originalName = originalFilename(file.originalname);
         if (!file.size || !originalName || originalName.length > 255 || /[\x00-\x1f\x7f]/.test(originalName)
             || Object.entries(fields).some(([key, value]) => !['categoryId', 'evidenceDate', 'source', 'notes'].includes(key) || typeof value !== 'string')
             || (fields.categoryId !== undefined && (!categoryId || !await categoryExists(categoryId)))
-            || (evidenceDate !== null && !validDate(evidenceDate)) || source?.length > 160 || notes?.length > 2000) {
+            || !validDate(evidenceDate) || !source?.trim() || source.length > 160
+            || !notes?.trim() || notes.length > 2000) {
             return res.status(400).json(invalidInput);
         }
         if (file.size > maxFileSize) {
@@ -123,7 +124,7 @@ export async function uploadEvidence(req, res) {
         const record = await insertEvidence({
             caseId: req.caseId, originalName, mimeType, sizeBytes: file.size, sha256,
             uploadedAt: new Date().toISOString(), categoryId, evidenceDate,
-            source: source?.trim() || null, notes: notes?.trim() || null,
+            source: source.trim(), notes: notes.trim(),
         }, req.userId, file.filename);
         if (!record) return rejectCase(res, await findAccessibleCase(req.caseId, req.userId));
         saved = true;

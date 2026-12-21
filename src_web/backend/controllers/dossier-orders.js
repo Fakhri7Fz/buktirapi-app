@@ -3,7 +3,7 @@ import multer from 'multer';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choosePackage, readCheckout, submitConsultation, submitProof } from '../models/dossier-orders.js';
-import { validDate } from './validation.js';
+import { normalizePhone, validDate } from './validation.js';
 
 const prices = { basic: 49000, assist: 249000 };
 const invalid = { error: { code: 'INVALID_INPUT', message: 'Periksa data yang dikirim.' } };
@@ -92,13 +92,14 @@ export async function requireAssistOrder(req, res, next) {
 
 // Simpan usulan waktu sebagai waktu kalender WIB, tanpa konversi zona waktu.
 export async function requestConsultation(req, res) {
-    const { description, preferredAt } = req.body ?? {};
+    const { description, preferredAt, whatsapp } = req.body ?? {};
     const notes = typeof description === 'string' ? description.trim() : '';
-    if (!notes || notes.length > 2000 || typeof preferredAt !== 'string'
+    const phone = normalizePhone(whatsapp);
+    if (!phone || !notes || notes.length > 2000 || typeof preferredAt !== 'string'
         || !validDate(preferredAt.slice(0, 10)) || !/^T(?:[01]\d|2[0-3]):[0-5]\d$/.test(preferredAt.slice(10))) {
-        return res.status(400).json(invalid);
+        return res.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Isi nomor WhatsApp yang valid, ringkasan perkara, dan pilihan jadwal.' } });
     }
-    const data = await submitConsultation(req.caseId, notes, preferredAt.replace('T', ' ') + ':00');
+    const data = await submitConsultation(req.caseId, notes, preferredAt.replace('T', ' ') + ':00', phone);
     if (!data.consultation) return res.status(403).json(assistRequired);
     return res.json({ data });
 }

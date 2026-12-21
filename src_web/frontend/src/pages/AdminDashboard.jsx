@@ -12,7 +12,7 @@ const consultationStatuses = {
     submitted: 'Menunggu diproses', in_progress: 'Sedang diproses', completed: 'Selesai diproses', rejected: 'Ditolak',
 };
 
-// Catatan penolakan wajib diisi sebelum keputusan dikirim.
+// Setiap keputusan disertai catatan yang dapat dibaca pengguna.
 function ReviewForm({ actions, onDecision, pending, initialNote = '' }) {
     const [note, setNote] = useState(initialNote);
     const [error, setError] = useState('');
@@ -21,8 +21,8 @@ function ReviewForm({ actions, onDecision, pending, initialNote = '' }) {
         event.preventDefault();
         const status = event.nativeEvent.submitter?.value;
         if (!Object.hasOwn(actions, status)) return;
-        if (status === 'rejected' && !note.trim()) {
-            setError('Isi alasan penolakan sebelum mengirim keputusan.');
+        if (!note.trim()) {
+            setError('Isi catatan sebelum mengirim keputusan.');
             return;
         }
         setError('');
@@ -31,8 +31,8 @@ function ReviewForm({ actions, onDecision, pending, initialNote = '' }) {
 
     return (
         <form className="checkout-form" onSubmit={submit}>
-            <label>Catatan untuk pengguna (wajib jika menolak)
-                <textarea maxLength={500} rows={2} value={note} onChange={(event) => setNote(event.target.value)} disabled={pending} />
+            <label>Catatan untuk pengguna
+                <textarea maxLength={500} rows={2} value={note} onChange={(event) => setNote(event.target.value)} disabled={pending} required />
             </label>
             {error && <p className="error" role="alert">{error}</p>}
             <div className="tool-actions">
@@ -147,6 +147,7 @@ export default function AdminDashboard({ session, onLogout }) {
                                     <article className="panel admin-review" key={`${item.caseId}:${item.status}`}>
                                         <h3>#{item.caseId} · {item.title}</h3>
                                         <p>{item.ownerName} · {item.ownerEmail}</p>
+                                        {item.whatsapp && <p>WhatsApp pemohon: {item.whatsapp}</p>}
                                         <p><strong>{consultationStatuses[item.status]}</strong> · Usulan jadwal: {item.preferredAt.slice(0, 16)} WIB</p>
                                         <p className="admin-description">{item.description}</p>
                                         {item.status === 'submitted' || item.status === 'in_progress' ? (

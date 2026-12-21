@@ -40,10 +40,10 @@ Mengembalikan perkara yang dimiliki pengguna atau yang mencatat pengguna sebagai
 
 ## POST /api/cases
 
-Kirim JSON dengan `title` wajib (maksimal 160 karakter setelah spasi tepi dibuang). `description` opsional (maksimal 2.000 karakter) dan `lossAmountIdr` opsional (bilangan bulat 0 hingga 4294967295). Keduanya menerima `null`. Pemilik selalu berasal dari JWT dan perkara baru berstatus `active`.
+Kirim JSON dengan `title` (maksimal 160 karakter), `description` (maksimal 2.000 karakter), dan `lossAmountIdr` (bilangan bulat 0 hingga 4294967295). Ketiganya wajib untuk perkara baru. Pemilik berasal dari JWT dan status awal adalah `active`.
 
 ```json
-{"title":"Sengketa pembelian laptop online","lossAmountIdr":8500000}
+{"title":"Sengketa pembelian laptop online","description":"Pesanan belum diterima.","lossAmountIdr":8500000}
 ```
 
 Respons `201 Created`:
@@ -70,9 +70,9 @@ Kirim `multipart/form-data` untuk satu berkas. API memeriksa token, keanggotaan 
 | --- | --- |
 | `file` | Wajib. Satu file nonkosong, maksimal 25 MiB. Format JPG, PNG, PDF, MP4, dan TXT UTF-8 untuk ekspor chat. Backend mencocokkan ekstensi dengan tanda tangan awal pada berkas biner atau memeriksa validitas UTF-8 pada TXT. |
 | `categoryId` | Opsional. ID kategori yang ada. |
-| `evidenceDate` | Opsional. Tanggal kalender dengan format `YYYY-MM-DD`. |
-| `source` | Opsional. Asal bukti, maksimal 160 karakter. |
-| `notes` | Opsional. Catatan, maksimal 2.000 karakter. |
+| `evidenceDate` | Wajib. Tanggal kalender dengan format `YYYY-MM-DD`. |
+| `source` | Wajib. Asal bukti, maksimal 160 karakter. |
+| `notes` | Wajib. Catatan, maksimal 2.000 karakter. |
 
 Backend menghitung ukuran dan SHA-256 dari byte asli serta merekam waktu unggah dalam UTC. Simpan file dengan nama internal yang dibuat server. Jika pencatatan metadata gagal, hapus berkas yang baru disimpan. Setiap unggahan yang berhasil merupakan satu catatan bukti terpisah.
 
@@ -113,13 +113,13 @@ Respons `201 Created` berikut memakai ukuran dan hash ilustratif.
 
 `GET /api/cases/:caseId/organizer` mengembalikan `data.categories` (pasangan `id` dan `name`) serta `data.evidences` (metadata Vault ditambah `category` dan array nama `tags`). Frontend memakai data ini untuk pencarian dan filter.
 
-`PATCH /api/cases/:caseId/evidences/:evidenceId/labels` menerima seluruh label bukti dalam JSON, misalnya `{"categoryId":2,"notes":"Pembayaran terkonfirmasi","tags":["Transaksi","Bank"]}`. Gunakan `null` untuk menghapus kategori atau catatan dan `[]` untuk menghapus semua tautan tag. Batasnya 12 tag per bukti, 60 karakter per tag, dan 2.000 karakter untuk catatan. Respons `200 OK` mengembalikan daftar Organizer terkini. Kategori yang tidak tersedia menghasilkan `400 INVALID_CATEGORY`. ID bukti di luar perkara menghasilkan `404 EVIDENCE_NOT_FOUND`.
+`PATCH /api/cases/:caseId/evidences/:evidenceId/labels` menerima kategori, catatan, dan 1–12 tag. Contoh: `{"categoryId":2,"notes":"Pembayaran terkonfirmasi","tags":["Transaksi","Bank"]}`. Maksimal 60 karakter per tag dan 2.000 karakter untuk catatan. Respons `200 OK` mengembalikan daftar Organizer terkini. Kategori yang tidak tersedia menghasilkan `400 INVALID_CATEGORY`. ID bukti di luar perkara menghasilkan `404 EVIDENCE_NOT_FOUND`.
 
 ## Timeline
 
 `GET /api/cases/:caseId/timeline` mengembalikan `data` berupa daftar kejadian dan array `evidences` pada setiap kejadian. Tanggal `eventDate` berbentuk `YYYY-MM-DD`, sedangkan `eventTime` berbentuk `HH:mm:ss` atau `null`. Kejadian diurutkan menurut tanggal, jam, lalu ID. Pada tanggal yang sama, kejadian tanpa jam berada di akhir.
 
-`POST /api/cases/:caseId/timeline` menerima JSON berikut. Jam opsional dimasukkan sebagai waktu lokal WIB, terpisah dari waktu unggah. `evidenceIds` dapat berisi hingga 50 ID bukti pada perkara aktif.
+`POST /api/cases/:caseId/timeline` menerima judul, uraian, tanggal, jam WIB, dan 1–50 ID bukti pada perkara aktif. Jam kejadian terpisah dari waktu unggah.
 
 ```json
 {
@@ -145,7 +145,7 @@ Organizer, Timeline, dan Summary memakai pemeriksaan sesi, kepemilikan atau kean
 - `PUT /api/cases/:caseId/checkout` menerima `{ "packageCode": "basic" }` atau `assist` dari pemilik perkara. Server menentukan nominal 49.000 atau 249.000 rupiah. Paket dikunci saat bukti sedang ditinjau atau sudah diverifikasi.
 - `GET /api/cases/:caseId/checkout/qris` mengirim gambar `image/png` kepada pemilik perkara saat pesanan menunggu bukti atau bukti ditolak. Jika aset lokal belum tersedia, API mengembalikan `404 QRIS_UNAVAILABLE`. Gambar tidak mengubah status pesanan.
 - `POST /api/cases/:caseId/checkout/proof` menerima multipart dengan `packageCode` dan `proof` (JPG, PNG, atau PDF; maksimal 2 MiB). Pengunggahan dari pemilik hanya berlaku pada status `awaiting_proof` atau `rejected`, lalu status menjadi `under_review`.
-- `POST /api/cases/:caseId/consultation` menerima `description` dan `preferredAt` (`YYYY-MM-DDTHH:mm`, WIB). Hanya pemilik dengan Assist terverifikasi yang bisa mengajukan. Pengiriman ulang tidak membuat pengajuan kedua.
+- `POST /api/cases/:caseId/consultation` mewajibkan `description`, `preferredAt` (`YYYY-MM-DDTHH:mm`, WIB), dan `whatsapp` (8–15 digit dengan awalan `+` yang diperbolehkan). Hanya pemilik dengan Assist terverifikasi yang bisa mengajukan. Pengiriman ulang tidak membuat pengajuan kedua. Aplikasi membuka pesan WhatsApp setelah pengajuan tersimpan; tidak mengirimkannya otomatis.
 
 Tidak ada rute pengguna untuk menyetujui pembayaran atau memperbarui hasil konsultasi.
 
@@ -158,10 +158,10 @@ Semua rute di bawah memerlukan token sesi dan hak admin yang diperiksa ulang di 
 | `GET /api/admin/payments` | Daftar pesanan `under_review`, tanpa byte berkas. |
 | `GET /api/admin/payments/:caseId/proof?submittedAt=...` | Unduh bukti dengan nilai `submittedAt` persis dari antrean. |
 | `PATCH /api/admin/payments/:caseId` | Kirim `submittedAt`, `status` (`verified` atau `rejected`), dan `note`. |
-| `GET /api/admin/consultations` | Daftar pengajuan dengan ringkasan, jadwal WIB, status, dan catatan. |
+| `GET /api/admin/consultations` | Daftar pengajuan dengan ringkasan, jadwal WIB, nomor WhatsApp bila tersedia, status, dan catatan. |
 | `PATCH /api/admin/consultations/:caseId` | Kirim `previousStatus`, `status` baru (`in_progress`, `completed`, atau `rejected`), dan `note`. Pengajuan yang selesai atau ditolak tidak dapat diubah lagi. |
 
-Catatan maksimal 500 karakter dan wajib untuk penolakan. Jika pengajuan sudah berubah sejak ditampilkan, API mengembalikan `409 REVIEW_CHANGED`, sehingga keputusan admin berlaku hanya pada bukti atau status yang dilihat.
+Catatan wajib untuk setiap keputusan, maksimal 500 karakter. Jika pengajuan sudah berubah sejak ditampilkan, API mengembalikan `409 REVIEW_CHANGED`, sehingga keputusan admin berlaku hanya pada bukti atau status yang dilihat.
 
 ## Pendaftaran
 

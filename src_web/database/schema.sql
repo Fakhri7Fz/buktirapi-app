@@ -188,3 +188,10 @@ CREATE TABLE IF NOT EXISTS admin_accounts (
     user_id INT UNSIGNED PRIMARY KEY,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Pengajuan lama tetap dapat dibaca tanpa nomor WhatsApp.
+CREATE TABLE IF NOT EXISTS consultation_contacts (
+    case_id INT UNSIGNED PRIMARY KEY,
+    whatsapp VARCHAR(20) NOT NULL,
+    FOREIGN KEY (case_id) REFERENCES consultation_requests (case_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

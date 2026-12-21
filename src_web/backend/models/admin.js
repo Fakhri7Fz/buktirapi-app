@@ -36,8 +36,10 @@ export async function reviewPayment(caseId, submittedAt, status, note) {
 export async function listConsultationReviews() {
     const [rows] = await pool.execute(
         `SELECT r.case_id AS caseId, c.title, u.name AS ownerName, u.email AS ownerEmail,
-                r.description, r.preferred_at_wib AS preferredAt, r.status, r.admin_note AS adminNote
+                r.description, r.preferred_at_wib AS preferredAt, r.status, r.admin_note AS adminNote,
+                cc.whatsapp
          FROM consultation_requests r JOIN cases c ON c.id = r.case_id JOIN users u ON u.id = c.owner_id
+         LEFT JOIN consultation_contacts cc ON cc.case_id = r.case_id
          ORDER BY r.status IN ('submitted', 'in_progress') DESC, r.created_at DESC, r.case_id DESC`,
     );
     return rows;
